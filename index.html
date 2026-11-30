@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f6f5c"><title>صلاحيتها</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f3f6f4;color:#1b2b26;line-height:1.5}
+header{background:#1f6f5c;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+header svg{width:30px;height:30px}h1{font-size:20px;margin:0}
+main{max-width:640px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sum button{border:0;border-radius:12px;padding:10px 4px;font:inherit;cursor:pointer;background:#e8efec;color:#1b2b26}
+.sum b{display:block;font-size:24px}
+.sum .exp{background:#fde4e1;color:#a3231a}.sum .soon{background:#fff0d1;color:#8a5a00}.sum .ok{background:#e8efec;color:#34473f}
+.sum .on{outline:3px solid #1f6f5c}
+label{display:block;font-size:14px;margin:8px 0 3px;color:#41554d}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid #c5d3cd;border-radius:10px;background:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{border:0;background:#1f6f5c;color:#fff;border-radius:10px;padding:11px 14px;font:inherit;cursor:pointer;margin-top:10px}
+.btn.s{background:#e8efec;color:#1b2b26}.btn.d{background:#a3231a}.btn.w{width:100%}
+.item{display:flex;gap:10px;align-items:center;border-right:6px solid #8aa096}
+.item.soon{border-color:#e0a000}.item.exp{border-color:#c93a2e}
+.item .t{flex:1}.item h3{margin:0;font-size:17px}.item small{color:#5b6f67}
+.badge{font-weight:700;font-size:14px}.exp .badge{color:#a3231a}.soon .badge{color:#8a5a00}.ok .badge{color:#34473f}
+.acts{display:flex;flex-direction:column;gap:4px}.acts button{border:0;background:#e8efec;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.acts .del.arm{background:#a3231a;color:#fff}
+.empty{text-align:center;color:#5b6f67;padding:20px}
+#err{color:#a3231a;min-height:20px;font-size:14px}
+.note{font-size:13px;color:#5b6f67}
+details summary{cursor:pointer;font-weight:700}
+textarea{min-height:90px;direction:ltr;font-size:12px}
+</style></head><body>
+<header><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="7" width="22" height="20" rx="4"/><path d="M5 13h22M11 4v5M21 4v5M12 20l3 3 6-6"/></svg><h1>صلاحيتها</h1></header>
+<main>
+<div class="card"><div class="sum" id="sum"></div><div id="alert" class="note" style="margin-top:8px"></div></div>
+<div class="card"><b id="ft">إضافة منتج</b>
+<label>اسم المنتج</label><input id="name" maxlength="80" placeholder="مثال: لبن، دواء، كريم">
+<div class="row"><div><label>تاريخ انتهاء الصلاحية</label><input id="exp" type="date"></div>
+<div><label>الكمية (اختياري)</label><input id="qty" maxlength="20" placeholder="2 علبة"></div></div>
+<div class="row"><div><label>الفئة</label><select id="cat"><option>أكل</option><option>دوا</option><option>تجميل</option><option>منظفات</option><option>أخرى</option></select></div>
+<div><label>نبّهني قبلها بـ (أيام)</label><input id="warn" type="number" min="0" max="365" placeholder="الافتراضي"></div></div>
+<div id="err"></div>
+<button class="btn" id="save">حفظ المنتج</button> <button class="btn s" id="cancel" hidden>إلغاء التعديل</button></div>
+<div class="card"><input id="q" placeholder="ابحث باسم المنتج"></div>
+<div id="list"></div>
+<div class="card"><details><summary>الإعدادات والنسخة الاحتياطية</summary>
+<label>التنبيه الافتراضي قبل الانتهاء (أيام)</label><input id="dw" type="number" min="0" max="365">
+<button class="btn s" id="notif">تفعيل إشعارات المتصفح</button>
+<p class="note" id="nnote"></p>
+<button class="btn s" id="ics">تنزيل تذكيرات للتقويم (ملف .ics)</button>
+<p class="note">التطبيق مفيهوش سيرفر، فمش هيقدر يبعتلك إشعار والمتصفح مقفول. كبديل، ملف التقويم فيه حدث لكل منتج بتاريخ انتهائه، وتذكير الساعة 9 الصبح قبل الانتهاء بالأيام اللي حددتها وفي يوم الانتهاء. دعم التذكيرات في الملف بيختلف من تقويم لتقويم ومن موبايل لموبايل، ومش مضمون إنها تشتغل، فبعد الاستيراد افتح الحدث في تقويمك وتأكد إن التذكير ظاهر.</p>
+<p class="note">الملف ما بيحدّثش اللي استوردته قبل كده: بعد تعديل منتج أو إضافته نزّل ملف جديد. التعديل غالبًا بيحدّث نفس الحدث لو تقويمك بيدعم ده، بس ممكن يتكرر. أما اللي اتحذف من التطبيق فهيفضل في التقويم، امسحه من هناك بإيدك. التذكيرات اللي وقتها عدّى مش بتتحط في الملف.</p>
+<button class="btn s" id="exp2">عرض نسخة احتياطية</button> <button class="btn s" id="dl">تنزيل ملف</button>
+<textarea id="bk" placeholder="هنا هتظهر النسخة الاحتياطية، أو الصق نسخة قديمة واضغط استرجاع"></textarea>
+<button class="btn s" id="imp">استرجاع من النص</button> <button class="btn d" id="wipe">مسح كل البيانات</button>
+<p class="note">التاريخ المسجل بس هو اللي بيحدد الحالة هنا، ومش ضمان إن المنتج سليم أو صالح. اتأكد من المنتج نفسه ومن تعليمات الشركة المصنعة، وللأدوية اسأل الصيدلي.</p>
+<p class="note">بياناتك بتتحفظ في متصفح الموبايل ده بس. لو مسحت بيانات المتصفح هتضيع، فخد نسخة احتياطية.</p></details></div>
+</main>
+<script>
+var KEY="salahiyatha_v1",D;
+function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!D||!Array.isArray(D.items))D={items:[],dw:14,seq:1}}
+function save(){localStorage.setItem(KEY,JSON.stringify(D))}
+function $(i){return document.getElementById(i)}
+function dayNum(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return NaN;var y=+m[1],mo=+m[2],d=+m[3],t=Date.UTC(y,mo-1,d),x=new Date(t);if(x.getUTCFullYear()!=y||x.getUTCMonth()!=mo-1||x.getUTCDate()!=d)return NaN;return t/864e5}
+function today(){var n=window.__today?window.__today():new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5}
+var AM=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function fmt(n){var d=new Date(n*864e5);return d.getUTCDate()+" "+AM[d.getUTCMonth()]+" "+d.getUTCFullYear()}
+function iso(n){return new Date(n*864e5).toISOString().slice(0,10)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function wd(it){return it.warn==null||it.warn===""?D.dw:it.warn}
+function status(it){var l=dayNum(it.exp)-today();if(l<0)return{k:"exp",l:l};if(l<=wd(it))return{k:"soon",l:l};return{k:"ok",l:l}}
+function lbl(s){var l=s.l;if(l<0)return l==-1?"انتهى امبارح":"انتهى من "+(-l)+" يوم";if(l==0)return"بينتهي النهاردة";if(l==1)return"بينتهي بكره";if(l==2)return"بينتهي بعد يومين";return"باقي "+l+" يوم على انتهائه"}
+var filter="all",editing=null,armed=null;
+function render(){
+ var c={exp:0,soon:0,ok:0};D.items.forEach(function(it){c[status(it).k]++});
+ $("sum").innerHTML=[["exp","منتهية"],["soon","قربت تنتهي"],["ok","غير منتهية"]].map(function(a){return'<button class="'+a[0]+(filter==a[0]?" on":"")+'" data-f="'+a[0]+'"><b>'+c[a[0]]+'</b>'+a[1]+'</button>'}).join("");
+ $("alert").textContent=c.exp||c.soon?(c.exp?c.exp+" منتج منتهي. ":"")+(c.soon?c.soon+" منتج قرب ينتهي.":""):(D.items.length?"مفيش منتج منتهي أو قريب من الانتهاء حسب التواريخ المسجلة.":"ابدأ بإضافة أول منتج.");
+ var q=$("q").value.trim().toLowerCase();
+ var L=D.items.filter(function(it){return(filter=="all"||status(it).k==filter)&&it.name.toLowerCase().indexOf(q)>-1}).sort(function(a,b){return dayNum(a.exp)-dayNum(b.exp)});
+ $("list").innerHTML=L.length?L.map(function(it){var s=status(it);return'<div class="card item '+s.k+'"><div class="t"><h3>'+esc(it.name)+'</h3><small>'+esc(it.cat)+(it.qty?" · "+esc(it.qty):"")+' · '+fmt(dayNum(it.exp))+'</small><div class="badge">'+lbl(s)+'</div></div><div class="acts"><button data-e="'+it.id+'">تعديل</button><button class="del'+(armed==it.id?" arm":"")+'" data-d="'+it.id+'">'+(armed==it.id?"تأكيد الحذف":"حذف")+'</button></div></div>'}).join(""):'<div class="empty">'+(filter!="all"||q?"مفيش منتجات بالشكل ده":"لسه مفيش منتجات")+'</div>';
+ $("dw").value=D.dw;
+ $("nnote").textContent=!("Notification"in window)?"المتصفح ده مش بيدعم الإشعارات.":Notification.permission=="granted"?"الإشعارات مفعّلة، وبتظهر لما تفتح التطبيق.":Notification.permission=="denied"?"الإشعارات متمنوعة من إعدادات المتصفح.":"الإشعارات بتظهر لما تفتح التطبيق بس.";
+}
+function err(m){$("err").textContent=m||""}
+$("save").onclick=function(){
+ var name=$("name").value.trim(),e=$("exp").value,w=$("warn").value.trim();
+ if(!name)return err("اكتب اسم المنتج");
+ if(isNaN(dayNum(e)))return err("اختار تاريخ الانتهاء");
+ var wn=null;if(w!==""){wn=+w;if(!(wn>=0&&wn<=365&&wn%1==0))return err("أيام التنبيه رقم من 0 لـ 365")}
+ var o={name:name,exp:e,qty:$("qty").value.trim(),cat:$("cat").value,warn:wn};
+ if(editing){var it=D.items.filter(function(x){return x.id==editing})[0];if(it)Object.assign(it,o)}else{o.id=D.seq++;D.items.push(o)}
+ save();reset();render()};
+function reset(){editing=null;["name","exp","qty","warn"].forEach(function(i){$(i).value=""});$("cat").selectedIndex=0;$("ft").textContent="إضافة منتج";$("save").textContent="حفظ المنتج";$("cancel").hidden=true;err()}
+$("cancel").onclick=function(){reset()};
+$("sum").onclick=function(e){var b=e.target.closest("button");if(!b)return;filter=filter==b.dataset.f?"all":b.dataset.f;render()};
+$("q").oninput=render;
+$("list").onclick=function(e){var b=e.target.closest("button");if(!b)return;
+ if(b.dataset.e){var it=D.items.filter(function(x){return x.id==b.dataset.e})[0];editing=it.id;$("name").value=it.name;$("exp").value=it.exp;$("qty").value=it.qty||"";$("cat").value=it.cat;$("warn").value=it.warn==null?"":it.warn;$("ft").textContent="تعديل منتج";$("save").textContent="حفظ التعديل";$("cancel").hidden=false;window.scrollTo(0,0)}
+ else if(b.dataset.d){var id=+b.dataset.d;if(armed==id){D.items=D.items.filter(function(x){return x.id!=id});armed=null;save()}else armed=id;render()}};
+$("dw").onchange=function(){var v=+$("dw").value;if(v>=0&&v<=365&&v%1==0){D.dw=v;save()}render()};
+$("notif").onclick=function(){if("Notification"in window)Notification.requestPermission().then(function(){render();notify()})};
+function notify(){if(!("Notification"in window)||Notification.permission!="granted")return;var c=0,x=0;D.items.forEach(function(it){var k=status(it).k;if(k=="exp")x++;else if(k=="soon")c++});
+ if(!c&&!x)return;var key="last_n_"+today();if(localStorage.getItem(key))return;localStorage.setItem(key,"1");
+ try{new Notification("صلاحيتها",{body:(x?x+" منتج منتهي. ":"")+(c?c+" منتج قرب ينتهي.":"")})}catch(e){}}
+function bk(){return JSON.stringify({app:"salahiyatha",v:1,dw:D.dw,items:D.items})}
+$("exp2").onclick=function(){$("bk").value=bk()};
+$("dl").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bk()],{type:"application/json"}));a.download="salahiyatha-backup.json";a.click()};
+$("imp").onclick=function(){try{var o=JSON.parse($("bk").value);if(o.app!="salahiyatha"||!Array.isArray(o.items))throw 0;var s=1,ok=[];o.items.forEach(function(it){if(it&&typeof it.name=="string"&&!isNaN(dayNum(it.exp)))ok.push({id:s++,name:it.name.slice(0,80),exp:it.exp,qty:String(it.qty||"").slice(0,20),cat:String(it.cat||"أخرى"),warn:it.warn==null||it.warn===""?null:+it.warn})});
+ if(!ok.length&&o.items.length)throw 0;D={items:ok,dw:+o.dw>=0?+o.dw:14,seq:s};save();render();alert("تم الاسترجاع: "+ok.length+" منتج")}catch(e){alert("النسخة مش صالحة")}};
+var wa=false;$("wipe").onclick=function(){if(!wa){wa=true;this.textContent="اضغط تاني للتأكيد";return}D={items:[],dw:14,seq:1};save();wa=false;this.textContent="مسح كل البيانات";render()};
+function icsEsc(t){return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
+function fold(l){var out=[],cur="",b=0,enc=new TextEncoder();for(var ch of l){var n=enc.encode(ch).length;if(b+n>73){out.push(cur);cur=" ";b=1}cur+=ch;b+=n}out.push(cur);return out.join("\r\n")}
+function buildICS(nowD){nowD=nowD||new Date();var t0=today(),hr=nowD.getHours(),z=function(n){return String(n).padStart(2,"0")},
+ st=nowD.getUTCFullYear()+z(nowD.getUTCMonth()+1)+z(nowD.getUTCDate())+"T"+z(nowD.getUTCHours())+z(nowD.getUTCMinutes())+z(nowD.getUTCSeconds())+"Z",seq=Math.floor(nowD.getTime()/1000);
+ var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//salahiyatha//AR//EN","CALSCALE:GREGORIAN"],c=0;
+ D.items.forEach(function(it){var n=dayNum(it.exp),w=wd(it);if(n<t0)return;
+  var early=w>0&&n-w>t0||(w>0&&n-w==t0&&hr<9),same=n>t0||(n==t0&&hr<9);
+  L.push("BEGIN:VEVENT","UID:salahiyatha-"+it.id+"@salahiyatha.local","SEQUENCE:"+seq,"DTSTAMP:"+st,"DTSTART;VALUE=DATE:"+iso(n).replace(/-/g,""),"DTEND;VALUE=DATE:"+iso(n+1).replace(/-/g,""),"TRANSP:TRANSPARENT","SUMMARY:"+icsEsc("ينتهي: "+it.name));
+  if(early)L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc("صلاحية "+it.name+" بتنتهي بعد "+w+" يوم"),"TRIGGER:-PT"+(w*24-9)+"H","END:VALARM");
+  if(same)L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc("صلاحية "+it.name+" بتنتهي النهاردة"),"TRIGGER:PT9H","END:VALARM");
+  L.push("END:VEVENT");c++});
+ L.push("END:VCALENDAR");return c?L.map(fold).join("\r\n")+"\r\n":null}
+$("ics").onclick=function(){var t=buildICS();if(!t){alert("مفيش منتجات لسه ماانتهتش");return}
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/calendar;charset=utf-8"}));a.download="salahiyatha.ics";a.click()};
+load();render();notify();
+document.addEventListener("visibilitychange",function(){if(!document.hidden){render();notify()}});
+if("serviceWorker"in navigator&&location.protocol.indexOf("http")==0)navigator.serviceWorker.register("sw.js").catch(function(){});
+</script></body></html>
